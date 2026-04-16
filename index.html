@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Mastery Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --bg:#07090f;
+  --surface:#0e1220;
+  --surface2:#151c2e;
+  --surface3:#1d2640;
+  --border:#232d4a;
+  --border2:#2d3a5c;
+  --text:#e8ecf5;
+  --muted:#6b7a99;
+  --tag:#22c55e;
+  --ship:#f97316;
+  --would:#38bdf8;
+  --comp:#c084fc;
+  --gold:#fbbf24;
+  --gold2:#f59e0b;
+  --correct:#22c55e;
+  --wrong:#f43f5e;
+  --r:14px;
+  --r2:8px;
+  --font-head:'Syne',sans-serif;
+  --font-body:'DM Mono',monospace;
+  --font-serif:'Instrument Serif',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+
+/* ── BACKGROUND ── */
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 80% 60% at 15% 0%,rgba(56,189,248,.06) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 50% at 85% 100%,rgba(192,132,252,.05) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 40% at 50% 50%,rgba(251,191,36,.03) 0%,transparent 70%);
+  pointer-events:none;z-index:0}
+body>*{position:relative;z-index:1}
+
+/* ═══════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════ */
+.screen{display:none;min-height:100vh;animation:fadeUp .45s ease both}
+.screen.active{display:flex;flex-direction:column}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════ */
+#home{align-items:center;justify-content:center;padding:40px 20px;gap:0}
+.home-inner{width:100%;max-width:860px}
+
+.logo-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.logo-icon{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;box-shadow:0 0 24px rgba(251,191,36,.3)}
+.site-title{font-family:var(--font-head);font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.site-title span{color:var(--gold)}
+
+.tagline{font-family:var(--font-serif);font-style:italic;font-size:clamp(14px,2vw,18px);color:var(--muted);margin-bottom:44px}
+
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:36px}
+
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.topic-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-a),var(--accent-b));opacity:0;transition:opacity .25s}
+.topic-card:hover{border-color:var(--accent-a);transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.topic-card:hover::before{opacity:.06}
+.topic-card.selected{border-color:var(--accent-a);box-shadow:0 0 0 2px var(--accent-a),0 8px 24px rgba(0,0,0,.4)}
+.topic-card.selected::before{opacity:.1}
+.topic-card[data-topic="Tag Questions"]{--accent-a:var(--tag);--accent-b:#16a34a}
+.topic-card[data-topic="Parts of a Ship"]{--accent-a:var(--ship);--accent-b:#ea580c}
+.topic-card[data-topic="Would – Past Habits"]{--accent-a:var(--would);--accent-b:#0284c7}
+.topic-card[data-topic="Comparative Adverbs"]{--accent-a:var(--comp);--accent-b:#a855f7}
+
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-dot{width:10px;height:10px;border-radius:50%;background:var(--accent-a);flex-shrink:0}
+.card-label{font-family:var(--font-head);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-a)}
+.card-title{font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.card-meta{font-size:12px;color:var(--muted)}
+.card-check{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--accent-a);display:none;align-items:center;justify-content:center;font-size:12px;color:#000;font-weight:700}
+.topic-card.selected .card-check{display:flex}
+
+.home-actions{display:flex;flex-direction:column;align-items:center;gap:14px}
+.all-topics-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn-all{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 18px;font-family:var(--font-body);font-size:13px;color:var(--text);cursor:pointer;transition:all .2s}
+.btn-all:hover{background:var(--surface3);border-color:var(--gold)}
+.btn-all.active{background:rgba(251,191,36,.12);border-color:var(--gold);color:var(--gold)}
+
+.btn-start{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:var(--r2);padding:16px 48px;font-family:var(--font-head);font-size:17px;font-weight:700;color:#000;cursor:pointer;transition:all .25s;letter-spacing:-.01em;box-shadow:0 4px 20px rgba(251,191,36,.3)}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(251,191,36,.4)}
+.btn-start:disabled{opacity:.35;pointer-events:none}
+
+/* Study tips link */
+.tips-link{font-size:13px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:color .2s;cursor:pointer}
+.tips-link:hover{color:var(--gold)}
+
+/* ═══════════════════════════════════════════
+   TIPS SCREEN
+═══════════════════════════════════════════ */
+#tips{padding:32px 20px;align-items:center}
+.tips-inner{width:100%;max-width:800px}
+.tips-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.tips-header h2{font-family:var(--font-head);font-size:24px;font-weight:800}
+.btn-back{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:8px 16px;font-family:var(--font-body);font-size:13px;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-back:hover{color:var(--text);border-color:var(--border2)}
+
+.tips-tab-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tips-tab{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;font-family:var(--font-body);cursor:pointer;transition:all .2s;color:var(--muted)}
+.tips-tab:hover{color:var(--text)}
+.tips-tab.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+.tips-panel{display:none}
+.tips-panel.active{display:block}
+
+.tips-section-title{font-family:var(--font-head);font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.tips-section-title::before{content:'';width:4px;height:20px;border-radius:2px;background:var(--accent);display:block}
+
+.tip-item{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r2);padding:14px 16px;margin-bottom:10px;font-size:13.5px;line-height:1.65;color:var(--text);transition:all .2s;animation:tipIn .3s ease both}
+.tip-item:hover{border-color:var(--accent);background:var(--surface2)}
+@keyframes tipIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.tip-n{font-family:var(--font-head);font-weight:700;color:var(--accent);margin-right:6px}
+
+/* ═══════════════════════════════════════════
+   QUIZ SCREEN
+═══════════════════════════════════════════ */
+#quiz{padding:0}
+.quiz-shell{display:flex;flex-direction:column;min-height:100vh}
+
+/* Header bar */
+.quiz-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.q-topic-badge{font-family:var(--font-head);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:4px 10px;border-radius:20px;background:color-mix(in srgb,var(--topic-color) 15%,transparent);color:var(--topic-color)}
+.q-progress-wrap{flex:1}
+.q-progress-label{font-size:11px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.q-score{font-family:var(--font-head);font-size:13px;font-weight:700;white-space:nowrap}
+.score-val{color:var(--gold)}
+
+/* Question area */
+.quiz-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 20px}
+.q-card{width:100%;max-width:720px;animation:qIn .35s ease both}
+@keyframes qIn{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes qOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-32px)}}
+.q-card.leaving{animation:qOut .25s ease both}
+
+.q-number{font-size:11px;color:var(--muted);font-family:var(--font-head);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.q-text{font-family:var(--font-serif);font-size:clamp(17px,2.5vw,22px);line-height:1.55;margin-bottom:28px;color:var(--text)}
+
+.options-grid{display:grid;gap:10px}
+.opt{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 18px;cursor:pointer;transition:all .2s;display:flex;align-items:flex-start;gap:14px;text-align:left}
+.opt:hover:not(.disabled){background:var(--surface2);border-color:var(--border2);transform:translateX(4px)}
+.opt-key{width:28px;height:28px;border-radius:6px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;transition:all .2s}
+.opt-text{font-size:14.5px;line-height:1.5;padding-top:4px;color:var(--text)}
+.opt:hover:not(.disabled) .opt-key{background:var(--gold);color:#000}
+.opt.correct{background:rgba(34,197,94,.1);border-color:var(--correct);animation:popIn .3s ease}
+.opt.correct .opt-key{background:var(--correct);color:#000}
+.opt.wrong{background:rgba(244,63,94,.1);border-color:var(--wrong)}
+.opt.wrong .opt-key{background:var(--wrong);color:#fff}
+.opt.revealed{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.4)}
+.opt.disabled{cursor:default}
+@keyframes popIn{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+/* Insight panel */
+.insight-panel{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;max-height:0;transition:max-height .4s cubic-bezier(.4,0,.2,1),opacity .3s;opacity:0}
+.insight-panel.open{max-height:200px;opacity:1}
+.insight-top{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.insight-icon{font-size:18px}
+.insight-label{font-family:var(--font-head);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.insight-label.correct{color:var(--correct)}
+.insight-label.wrong{color:var(--wrong)}
+.insight-body{padding:14px 16px;font-size:13.5px;line-height:1.65;color:var(--text)}
+
+/* Next button */
+.quiz-footer{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface);gap:12px;flex-wrap:wrap}
+.key-hints{display:flex;gap:8px;flex-wrap:wrap}
+.key-hint{background:var(--surface3);border:1px solid var(--border2);border-radius:5px;padding:4px 9px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.key-hint kbd{background:var(--surface);border:1px solid var(--border2);border-radius:3px;padding:1px 5px;font-family:var(--font-body);font-size:10px;color:var(--text)}
+.btn-next{background:var(--gold);border:none;border-radius:var(--r2);padding:12px 28px;font-family:var(--font-head);font-size:14px;font-weight:700;color:#000;cursor:pointer;transition:all .2s;opacity:0;pointer-events:none;transform:translateY(4px)}
+.btn-next.visible{opacity:1;pointer-events:auto;transform:none}
+.btn-next:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* Timer ring */
+.timer-wrap{display:flex;align-items:center;gap:8px}
+.timer-ring{width:36px;height:36px;flex-shrink:0}
+.timer-ring circle{fill:none;stroke-width:3;transition:stroke-dashoffset .9s linear}
+.timer-track{stroke:var(--border)}
+.timer-prog{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.timer-prog.urgent{stroke:var(--wrong)}
+.timer-val{font-family:var(--font-head);font-size:12px;font-weight:700;position:absolute}
+.timer-container{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px}
+
+/* ═══════════════════════════════════════════
+   RESULTS SCREEN
+═══════════════════════════════════════════ */
+#results{align-items:center;padding:40px 20px}
+.results-inner{width:100%;max-width:820px}
+
+.results-hero{text-align:center;margin-bottom:40px}
+.results-emoji{font-size:64px;display:block;margin-bottom:16px;animation:bounce 1s ease 0.5s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.results-title{font-family:var(--font-head);font-size:clamp(28px,5vw,42px);font-weight:800;margin-bottom:8px}
+.results-subtitle{color:var(--muted);font-size:15px}
+.score-ring-wrap{margin:24px auto;width:160px;height:160px;position:relative;display:flex;align-items:center;justify-content:center}
+.score-ring-svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.score-ring-bg{fill:none;stroke:var(--surface3);stroke-width:10}
+.score-ring-fill{fill:none;stroke-width:10;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1) .3s}
+.score-ring-text{text-align:center}
+.score-big{font-family:var(--font-head);font-size:42px;font-weight:800;display:block;line-height:1}
+.score-denom{font-size:13px;color:var(--muted)}
+
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:32px}
+.res-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.res-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent) 0%,transparent 60%);opacity:.04;pointer-events:none}
+.res-card-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-head);margin-bottom:6px}
+.res-card-val{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--accent)}
+.res-card-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+.topic-breakdown{margin-bottom:32px}
+.breakdown-title{font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:16px}
+.topic-bar-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;margin-bottom:10px}
+.tbi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.tbi-name{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--topic-color)}
+.tbi-score{font-family:var(--font-head);font-size:13px;font-weight:700}
+.tbi-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.tbi-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1) .5s;background:var(--topic-color)}
+
+.insights-section{margin-bottom:32px}
+.insight-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.insight-row .icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.insight-row .body h4{font-family:var(--font-head);font-size:13px;font-weight:700;margin-bottom:4px;color:var(--gold)}
+.insight-row .body p{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+.results-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-retry{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);padding:13px 28px;font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--text);cursor:pointer;transition:all .2s}
+.btn-retry:hover{background:var(--surface3);border-color:var(--gold)}
+.btn-home{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:var(--r2);padding:13px 28px;font-family:var(--font-head);font-size:14px;font-weight:700;color:#000;cursor:pointer;transition:all .2s}
+.btn-home:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(251,191,36,.3)}
+
+/* ═══════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════ */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9999}
+
+/* ═══════════════════════════════════════════
+   PARTICLES (wrong shake)
+═══════════════════════════════════════════ */
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.q-card.shake{animation:shake .4s ease}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 20px;font-size:13px;z-index:9998;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ═══════════════════════════════════════════
+   MISC UTILITIES
+═══════════════════════════════════════════ */
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:600px){
+  .quiz-footer{flex-direction:column;align-items:stretch}
+  .btn-next{text-align:center}
+  .key-hints{display:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════
+     HOME SCREEN
+════════════════════════════════════════ -->
+<div class="screen active" id="home">
+<div class="home-inner">
+  <div class="logo-row">
+    <div class="logo-icon">⚓</div>
+    <div>
+      <h1 class="site-title">English <span>Mastery</span> Quiz</h1>
+    </div>
+  </div>
+  <p class="tagline">Interactive study tool — 192 questions, real-time feedback, topic insights</p>
+
+  <div class="topic-grid">
+    <div class="topic-card selected" data-topic="Tag Questions">
+      <div class="card-check">✓</div>
+      <div class="card-top"><div class="card-dot"></div><div class="card-label">Grammar</div></div>
+      <div class="card-title">Tag Questions</div>
+      <div class="card-meta">48 questions · Confirming Information</div>
+    </div>
+    <div class="topic-card selected" data-topic="Parts of a Ship">
+      <div class="card-check">✓</div>
+      <div class="card-top"><div class="card-dot"></div><div class="card-label">Vocabulary</div></div>
+      <div class="card-title">Parts of a Ship</div>
+      <div class="card-meta">48 questions · Nautical Terminology</div>
+    </div>
+    <div class="topic-card selected" data-topic="Would – Past Habits">
+      <div class="card-check">✓</div>
+      <div class="card-top"><div class="card-dot"></div><div class="card-label">Grammar</div></div>
+      <div class="card-title">Would – Past Habits</div>
+      <div class="card-meta">48 questions · Repeated Actions in the Past</div>
+    </div>
+    <div class="topic-card selected" data-topic="Comparative Adverbs">
+      <div class="card-check">✓</div>
+      <div class="card-top"><div class="card-dot"></div><div class="card-label">Grammar</div></div>
+      <div class="card-title">Comparative Adverbs</div>
+      <div class="card-meta">48 questions · Comparing Actions</div>
+    </div>
+  </div>
+
+  <div class="home-actions">
+    <div class="all-topics-row">
+      <button class="btn-all active" id="btn-select-all">✓ All Topics</button>
+      <button class="btn-all" id="btn-shuffle">⚡ Shuffle Mix</button>
+      <button class="btn-all" id="btn-quick">⚡ Quick (20 Qs)</button>
+      <button class="btn-all" id="btn-timed">⏱ Timed Mode</button>
+    </div>
+    <button class="btn-start" id="btn-start">Start Quiz →</button>
+    <span class="tips-link" id="btn-tips">📚 View Study Tips &amp; Mnemonics</span>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TIPS SCREEN
+════════════════════════════════════════ -->
+<div class="screen" id="tips">
+<div class="tips-inner">
+  <div class="tips-header">
+    <h2>Study Tips &amp; Mnemonics</h2>
+    <button class="btn-back" id="tips-back">← Back to Home</button>
+  </div>
+  <div class="tips-tab-row" id="tips-tabs"></div>
+  <div id="tips-content"></div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     QUIZ SCREEN
+════════════════════════════════════════ -->
+<div class="screen" id="quiz">
+<div class="quiz-shell">
+  <div class="quiz-header">
+    <span class="q-topic-badge" id="q-topic-badge">Topic</span>
+    <div class="q-progress-wrap">
+      <div class="q-progress-label">
+        <span id="q-counter">Q 1 / 192</span>
+        <span id="q-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="timer-container hidden" id="timer-container">
+      <svg class="timer-ring" viewBox="0 0 36 36">
+        <circle class="timer-track" cx="18" cy="18" r="15"/>
+        <circle class="timer-prog" id="timer-prog" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="0"/>
+      </svg>
+      <span class="timer-val" id="timer-val">20</span>
+    </div>
+    <div class="q-score">Score: <span class="score-val" id="live-score">0</span></div>
+  </div>
+
+  <div class="quiz-main">
+    <div class="q-card" id="q-card">
+      <div class="q-number" id="q-number">Question 1 of 192</div>
+      <div class="q-text" id="q-text">Loading...</div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="insight-panel" id="insight-panel">
+        <div class="insight-top">
+          <span class="insight-icon" id="insight-icon">💡</span>
+          <span class="insight-label" id="insight-label">Insight</span>
+        </div>
+        <div class="insight-body" id="insight-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-footer">
+    <div class="key-hints">
+      <div class="key-hint"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> Select option</div>
+      <div class="key-hint"><kbd>Enter</kbd> / <kbd>Space</kbd> Next</div>
+      <div class="key-hint"><kbd>Esc</kbd> Quit</div>
+    </div>
+    <button class="btn-next" id="btn-next">Next Question →</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     RESULTS SCREEN
+════════════════════════════════════════ -->
+<div class="screen" id="results">
+<div class="results-inner">
+  <div class="results-hero">
+    <span class="results-emoji" id="results-emoji">🎉</span>
+    <h2 class="results-title" id="results-title">Quiz Complete!</h2>
+    <p class="results-subtitle" id="results-subtitle">Here's how you did</p>
+    <div class="score-ring-wrap">
+      <svg class="score-ring-svg" viewBox="0 0 160 160">
+        <circle class="score-ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="score-ring-fill" id="score-ring-fill" cx="80" cy="80" r="70"/>
+      </svg>
+      <div class="score-ring-text">
+        <span class="score-big" id="score-pct-display">0%</span>
+        <span class="score-denom" id="score-fraction">0/0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-grid" id="results-cards"></div>
+  <div class="topic-breakdown">
+    <div class="breakdown-title">Performance by Topic</div>
+    <div id="topic-bars"></div>
+  </div>
+  <div class="insights-section" id="result-insights"></div>
+
+  <div class="results-actions">
+    <button class="btn-retry" id="btn-retry">↺ Retry Same Quiz</button>
+    <button class="btn-retry" id="btn-wrong-only">⚡ Retry Wrong Only</button>
+    <button class="btn-home" id="btn-home-result">← Back to Home</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   QUESTIONS DATA
+════════════════════════════════════════ */
+const QUESTIONS=[{n:1,topic:"Tag Questions",q:"What is the main purpose of a tag question?",opts:["To insult the listener","To confirm or check information and ask for agreement","To give an order","To express a future plan"],ans:1,insight:"Tag questions are conversational tools used to seek confirmation or invite agreement — not commands or insults."},{n:2,topic:"Tag Questions",q:"Tag questions are more common in which form of communication?",opts:["Formal writing","Academic essays","Speaking","Legal documents"],ans:2,insight:"Because they invite immediate verbal response, tag questions are predominantly a spoken-language feature."},{n:3,topic:"Tag Questions",q:"What is the correct structure of a tag question?",opts:["Subject + auxiliary verb + ?","Main verb + subject + ?","Auxiliary verb + subject + ?","Subject + main verb + ?"],ans:2,insight:"The tag always follows: auxiliary verb + subject pronoun + ? E.g., 'isn't it?' or 'can't they?'"},{n:4,topic:"Tag Questions",q:"'She is a doctor, ___?' — which tag is correct?",opts:["is she","isn't it","isn't she","wasn't she"],ans:2,insight:"'is' is affirmative → negative tag. Subject 'she' stays. Result: 'isn't she?'"},{n:5,topic:"Tag Questions",q:"'They didn't finish the report, ___?' — which tag is correct?",opts:["didn't they","did they","don't they","do they"],ans:1,insight:"'didn't' is negative → affirmative tag. Same tense (past): 'did they?'"},{n:6,topic:"Tag Questions",q:"Which rule governs the polarity of a tag question?",opts:["Both parts always negative","Both parts always positive","Positive main clause → negative tag; negative → positive tag","Negative main clause → negative tag"],ans:2,insight:"Golden polarity rule: the tag ALWAYS has opposite polarity to the main clause."},{n:7,topic:"Tag Questions",q:"If there is NO auxiliary verb in the main sentence, which verb is used in the tag?",opts:["Be","Have","Will","Do"],ans:3,insight:"When there's no auxiliary in the main clause, supply 'do/does/did' in the tag."},{n:8,topic:"Tag Questions",q:"'Soldiers use cameras attached to a drone, ___?' — correct tag:",opts:["do they","don't they","won't they","aren't they"],ans:1,insight:"'Use' has no auxiliary → supply 'do'. Affirmative clause → negate it: 'don't they?'"},{n:9,topic:"Tag Questions",q:"'I am next, ___?' — correct irregular tag:",opts:["am I not","amn't I","aren't I","isn't it"],ans:2,insight:"'I am' → irregular tag: 'aren't I?' (not 'amn't I?' which is non-standard)."},{n:10,topic:"Tag Questions",q:"'Let's take a break, ___?' — correct tag:",opts:["won't we","shall we","will we","do we"],ans:1,insight:"'Let's' always takes the special tag 'shall we?' — fixed irregular form."},{n:11,topic:"Tag Questions",q:"What does RISING intonation on a tag question signal?",opts:["100% certainty","Anger","Genuine uncertainty — speaker needs information","A command"],ans:2,insight:"Rising intonation = speaker is genuinely unsure and needs the listener's input."},{n:12,topic:"Tag Questions",q:"What does FALLING intonation on a tag question signal?",opts:["Uncertainty","Speaker already knows the answer and seeks confirmation","A real open question","A complaint"],ans:1,insight:"Falling intonation = speaker is ~99% sure and simply wants agreement or confirmation."},{n:13,topic:"Tag Questions",q:"'Everyone is here, ___?' — correct tag:",opts:["isn't everyone","is he","isn't he","aren't they"],ans:3,insight:"Indefinite pronouns (everyone/somebody/nobody) → use 'they' in the tag: 'aren't they?'"},{n:14,topic:"Tag Questions",q:"Correct response to 'You like coffee, don't you?' if you DO like it:",opts:["No, I don't.","Yes, I do.","Yes, I am.","No, I won't."],ans:1,insight:"Match the auxiliary from the tag. The statement uses 'do/does' so: 'Yes, I do.'"},{n:15,topic:"Tag Questions",q:"'She won't be at the party, ___?' — correct tag:",opts:["won't she","will she","doesn't she","isn't she"],ans:1,insight:"'Won't' is negative → affirmative tag: 'will she?' The modal 'will' is reused."},{n:16,topic:"Tag Questions",q:"'Don't open the window, ___?' — correct tag:",opts:["won't you","will you","do you","shall we"],ans:1,insight:"Negative imperatives ('Don't...') → tag: 'will you?'"},{n:17,topic:"Tag Questions",q:"'This is your book, ___?' — correct tag:",opts:["isn't this","isn't it","aren't they","is this"],ans:1,insight:"Subject 'this' or 'that' → tag pronoun is always 'it': 'isn't it?'"},{n:18,topic:"Tag Questions",q:"'These are good ideas, ___?' — correct tag:",opts:["isn't it","are they","aren't they","don't they"],ans:2,insight:"'These/those' → tag pronoun 'they'. Affirmative 'are' → negative: 'aren't they?'"},{n:19,topic:"Tag Questions",q:"'They have completed the project, ___?' — correct tag:",opts:["have they","did they","haven't they","don't they"],ans:2,insight:"Auxiliary 'have' (present perfect), affirmative → negative tag: 'haven't they?'"},{n:20,topic:"Tag Questions",q:"'You were watching TV, ___?' — correct tag:",opts:["were you","wasn't you","weren't you","didn't you"],ans:2,insight:"Auxiliary 'were', affirmative → negative: 'weren't you?' (not 'wasn't you' — subject is 'you')."},{n:21,topic:"Tag Questions",q:"'The first plane was flown by the Wright brothers, ___?' — correct tag:",opts:["was it","didn't it","wasn't it","weren't they"],ans:2,insight:"Passive: auxiliary 'was' (affirmative) → negative tag 'wasn't it?' (subject = 'the first plane' → 'it')."},{n:22,topic:"Tag Questions",q:"Which sentence uses a tag question CORRECTLY?",opts:["She isn't feeling well, isn't she?","She isn't feeling well, is she?","She isn't feeling well, wasn't she?","She isn't feeling well, does she?"],ans:1,insight:"Negative 'isn't' → affirmative tag 'is she?' The auxiliary 'is' is reused."},{n:23,topic:"Tag Questions",q:"'Tell me the answer, ___?' — correct tag (polite imperative):",opts:["will you","shall we","do you","won't you"],ans:3,insight:"Affirmative imperatives take 'won't you?' for polite tone or 'will you?' for neutral tone."},{n:24,topic:"Tag Questions",q:"'We are not allowed to load weapons inside, ___?' — correct tag:",opts:["aren't we","are we","were we","weren't we"],ans:1,insight:"Negative 'are not' → affirmative tag: 'are we?' Auxiliary 'are' with subject 'we'."},{n:25,topic:"Tag Questions",q:"'She will be alright, won't she?' — correct affirmative response:",opts:["Yes, she will.","No, she will.","Yes, she won't.","No, she does."],ans:0,insight:"Confirm with the auxiliary: 'Yes, she will.' Never 'Yes, she won't' — that contradicts itself."},{n:26,topic:"Tag Questions",q:"'He didn't finish his homework, ___ he?' — fill the blank:",opts:["didn't","did","does","hasn't"],ans:1,insight:"Negative 'didn't' → affirmative tag. Same tense (past) auxiliary 'did': 'did he?'"},{n:27,topic:"Tag Questions",q:"Which sentence is INCORRECT?",opts:["You like coffee, don't you?","They visited Paris, didn't they?","I haven't seen that movie, have I?","She can dance, can she?"],ans:3,insight:"'She can dance' is affirmative → tag must be NEGATIVE: 'can't she?' not 'can she?'"},{n:28,topic:"Tag Questions",q:"'You are coming to the party, ___?' — correct tag:",opts:["are you","aren't you","will you","won't you"],ans:1,insight:"'Are' (present continuous, affirmative) → negative tag: 'aren't you?'"},{n:29,topic:"Tag Questions",q:"'She can swim very well, ___?' — correct tag:",opts:["can she","can't she","couldn't she","doesn't she"],ans:1,insight:"Modal 'can' (affirmative) → negative tag: 'can't she?'"},{n:30,topic:"Tag Questions",q:"'It never rains here, ___?' — correct tag (note: 'never' is negative):",opts:["doesn't it","does it","isn't it","is it"],ans:1,insight:"'Never' makes the clause negative → affirmative tag. No auxiliary → supply 'do': 'does it?'"},{n:31,topic:"Tag Questions",q:"'Nobody called while I was away, ___?' — correct tag:",opts:["did they","didn't they","does nobody","did nobody"],ans:0,insight:"'Nobody' = negative → affirmative tag. Pronoun for 'nobody' = 'they'. Past tense → 'did': 'did they?'"},{n:32,topic:"Tag Questions",q:"'You'd better hurry, ___?' — correct tag:",opts:["hadn't you","wouldn't you","shouldn't you","won't you"],ans:0,insight:"'You'd better' = 'you had better'. Auxiliary 'had' → tag: 'hadn't you?'"},{n:33,topic:"Tag Questions",q:"Which element does a tag question ALWAYS contain?",opts:["A main verb","An auxiliary verb","A possessive pronoun","An adverb"],ans:1,insight:"Tags are always formed with auxiliary verb + subject pronoun. No auxiliary in main clause → supply 'do/does/did'."},{n:34,topic:"Tag Questions",q:"'That car is fast, ___?' — correct tag:",opts:["isn't that","is it","isn't it","aren't they"],ans:2,insight:"Subject 'that car' → pronoun 'it'. Affirmative 'is' → negative: 'isn't it?'"},{n:35,topic:"Tag Questions",q:"When the subject is 'those', the pronoun in the tag is:",opts:["it","this","they","that"],ans:2,insight:"'These/those' (plural demonstratives) → tag pronoun 'they'. 'This/that' (singular) → 'it'."},{n:36,topic:"Tag Questions",q:"'I haven't seen that movie, ___?' — correct tag:",opts:["haven't I","have I","didn't I","did I"],ans:1,insight:"Negative 'haven't' → affirmative tag 'have I?' Auxiliary 'have' is preserved."},{n:37,topic:"Tag Questions",q:"'She wasn't listening, ___?' — correct tag:",opts:["wasn't she","was she","is she","isn't she"],ans:1,insight:"Negative 'wasn't' → affirmative tag 'was she?' Always reuse the exact auxiliary and flip polarity."},{n:38,topic:"Tag Questions",q:"'You will join us for dinner, ___?' — correct tag:",opts:["will you","won't you","don't you","didn't you"],ans:1,insight:"Affirmative 'will' → negative tag 'won't you?' The modal 'will' is reused in contracted form."},{n:39,topic:"Tag Questions",q:"Which sentence has the WRONG tag?",opts:["They visited Paris last summer, didn't they?","You were watching TV, weren't you?","She hasn't called, hasn't she?","He didn't finish his homework, did he?"],ans:2,insight:"'She hasn't called' is negative → tag must be affirmative 'has she?' NOT 'hasn't she?' (same polarity)."},{n:40,topic:"Tag Questions",q:"'Open the door, ___?' — using the polite form for an imperative:",opts:["shall we","will you / won't you","do you","are you"],ans:1,insight:"Positive imperatives take 'will you?' (neutral) or 'won't you?' (polite/inviting). Both are standard."},{n:41,topic:"Tag Questions",q:"Response to 'She will be alright, won't she?' if she will NOT be alright:",opts:["Yes, she will.","No, she won't.","No, she will.","Yes, she won't."],ans:1,insight:"To deny/contradict, use the negative auxiliary: 'No, she won't.' Response matches factual reality."},{n:42,topic:"Tag Questions",q:"'Those are your keys, ___?' — correct tag:",opts:["isn't it","is it","aren't they","are they"],ans:2,insight:"'Those' → pronoun 'they'. Affirmative 'are' → negative tag 'aren't they?'"},{n:43,topic:"Tag Questions",q:"'We haven't met before, ___?' — correct tag:",opts:["have we","haven't we","did we","didn't we"],ans:0,insight:"Negative 'haven't' → affirmative tag 'have we?' Auxiliary 'have' preserved, subject 'we'."},{n:44,topic:"Tag Questions",q:"'Do it carefully, ___?' — with falling intonation this expresses:",opts:["Genuine uncertainty","A polite instruction expecting compliance","A sincere question","Strong disapproval"],ans:1,insight:"Falling intonation = speaker already knows the expected response: polite compliance."},{n:45,topic:"Tag Questions",q:"'You're a student, aren't you?' with RISING intonation — the speaker is:",opts:["100% sure you are a student","75% sure but needs confirmation","Giving an order","Surprised you are not a student"],ans:1,insight:"Rising intonation = genuine uncertainty. Speaker suspects you're a student but isn't fully sure."},{n:46,topic:"Tag Questions",q:"'The meeting was cancelled, ___?' — correct tag:",opts:["wasn't it","isn't it","was it","is it"],ans:0,insight:"Past 'was' (affirmative) → negative past tag 'wasn't it?' Never switch tense in the tag."},{n:47,topic:"Tag Questions",q:"'You can't speak Mandarin, ___?' — correct tag:",opts:["can't you","can you","don't you","do you"],ans:1,insight:"Negative 'can't' → affirmative tag 'can you?' The modal 'can' is reused without negation."},{n:48,topic:"Tag Questions",q:"'Let's go over it once more, ___?' — correct tag:",opts:["won't we","don't we","shall we","will we"],ans:2,insight:"'Let's' ALWAYS takes 'shall we?' — fixed irregular form to memorise."},{n:49,topic:"Parts of a Ship",q:"What is the nautical term for the floors on a ship?",opts:["Bulkheads","Overheads","Decks","Hatches"],ans:2,insight:"FLOOR → DECK. Every horizontal surface you walk on is a 'deck'. Ships have multiple decks."},{n:50,topic:"Parts of a Ship",q:"What are the walls of a ship called?",opts:["Passageways","Bulkheads","Ladders","Ports"],ans:1,insight:"WALL → BULKHEAD. Vertical partitions dividing ship sections, providing structural strength and watertight integrity."},{n:51,topic:"Parts of a Ship",q:"What are the stairs on a ship called?",opts:["Hatches","Ramps","Ladders","Dogs"],ans:2,insight:"STAIRS → LADDER. Even broad stairways on ships are called ladders."},{n:52,topic:"Parts of a Ship",q:"Openings on the outside of a ship (like windows) are called:",opts:["Hatches","Dogs","Ports","Overheads"],ans:2,insight:"WINDOW → PORT. Round porthole-type openings on a ship's exterior. Not to be confused with PORT (left side)."},{n:53,topic:"Parts of a Ship",q:"What is the ceiling inside a ship's compartment called?",opts:["Deck","Overhead","Bulkhead","Rigging"],ans:1,insight:"CEILING → OVERHEAD. 'There are no ceilings in the room, only the overhead.'"},{n:54,topic:"Parts of a Ship",q:"Openings from one deck to another are called:",opts:["Passageways","Ports","Hatches","Ladders"],ans:2,insight:"HATCH = opening in a deck (horizontal surface) that allows passage between decks."},{n:55,topic:"Parts of a Ship",q:"The handles on a watertight hatch or door are called:",opts:["Dogs","Knobs","Locks","Stems"],ans:0,insight:"DOG = lever handles that seal a watertight door. To 'dog it down' = close all dogs and secure the hatch."},{n:56,topic:"Parts of a Ship",q:"Corridors or hallways on a ship are called:",opts:["Overheads","Passageways","Compartments","Decks"],ans:1,insight:"CORRIDOR → PASSAGEWAY. 'There are no halls or corridors in a ship, only passageways.'"},{n:57,topic:"Parts of a Ship",q:"The frame or outer shell of a ship is known as the:",opts:["Keel","Stem","Hull","Bulwark"],ans:2,insight:"HULL = the entire shell/body of the ship. The watertight structure that lets it float."},{n:58,topic:"Parts of a Ship",q:"The long beam running along the very bottom of a ship is the:",opts:["Mast","Keel","Sternpost","Waterline"],ans:1,insight:"KEEL = backbone of the ship. Runs along the entire bottom centerline, providing structural rigidity."},{n:59,topic:"Parts of a Ship",q:"The front end of a ship is called the:",opts:["Stern","Port","Starboard","Bow"],ans:3,insight:"BOW = front of the ship. Memory: 'Bow and Arrow' — you shoot an arrow FORWARD."},{n:60,topic:"Parts of a Ship",q:"The rear end of a ship is called the:",opts:["Bow","Stern","Forecastle","Keel"],ans:1,insight:"STERN = back of the ship. Poop deck, sternpost, and propeller are all at the stern."},{n:61,topic:"Parts of a Ship",q:"When facing forward, the LEFT side of a ship is called:",opts:["Starboard","Stern","Port","Bow"],ans:2,insight:"PORT = left side. Memory: PORT has 4 letters, so does LEFT. Port navigation light is red."},{n:62,topic:"Parts of a Ship",q:"When facing forward, the RIGHT side of a ship is called:",opts:["Port","Starboard","Bow","Forecastle"],ans:1,insight:"STARBOARD = right side. Starboard navigation light is green."},{n:63,topic:"Parts of a Ship",q:"The device with rotating blades that drives a ship forward is the:",opts:["Rudder","Keel","Propeller","Mast"],ans:2,insight:"PROPELLER (or SCREW) = rotating blade assembly at stern that converts engine power into thrust."},{n:64,topic:"Parts of a Ship",q:"The long vertical beam extending upward from a ship is the:",opts:["Stem","Sternpost","Mast","Bulwark"],ans:2,insight:"MAST = the tall vertical pole rising from the deck. Modern masts carry radar, antennas, flags, signal lights."},{n:65,topic:"Parts of a Ship",q:"What do modern masts carry?",opts:["Engines","Flags and signal lights","Anchors","Lifeboats"],ans:1,insight:"Modern masts no longer support sails. They carry flags, signal lights, radar equipment, and communication antennas."},{n:66,topic:"Parts of a Ship",q:"The level at which a ship's surface meets the water is the:",opts:["Poop deck","Waterline","Keel","Forecastle"],ans:1,insight:"WATERLINE = visible line on hull where water meets ship's side. Used to judge how loaded a ship is."},{n:67,topic:"Parts of a Ship",q:"The rear elevated deck at the back of an older ship is the:",opts:["Weather deck","Poop deck","Forecastle","Bulwark"],ans:1,insight:"POOP DECK = highest deck at the stern (rear). Name comes from Latin 'puppis'. Officers used it for navigation."},{n:68,topic:"Parts of a Ship",q:"The top deck of a ship exposed to the open air is the:",opts:["Poop deck","Weather deck","Keel deck","Overhead deck"],ans:1,insight:"WEATHER DECK = the uppermost continuous deck exposed to weather. All decks above it = superstructure."},{n:69,topic:"Parts of a Ship",q:"The raised platform at the very front of an older ship is the:",opts:["Stern","Poop deck","Forecastle","Bulwark"],ans:2,insight:"FORECASTLE (pronounced 'fo'c'sle') = raised deck at the bow. The stem runs from keel to forecastle."},{n:70,topic:"Parts of a Ship",q:"The sternpost extends from the keel to which part?",opts:["Bow","Weather deck","Forecastle","Fantail or poop deck"],ans:3,insight:"STERNPOST = vertical structural post at the stern, running from keel to fantail/poop deck. Rudder attaches here."},{n:71,topic:"Parts of a Ship",q:"'Going aloft' on a ship means:",opts:["Going downstairs","Going up the mast or into the rigging","Moving from port to starboard","Securing a watertight door"],ans:1,insight:"ALOFT = up in the mast or rigging. Not to be confused with 'topside' (up to another deck)."},{n:72,topic:"Parts of a Ship",q:"The system of ropes, cables, and chains supporting masts is:",opts:["Passageway","Rigging","Bulwark","Bulkhead"],ans:1,insight:"RIGGING = entire system of ropes, wires, chains supporting masts and controlling sails."},{n:73,topic:"Parts of a Ship",q:"What connects the keel to the forecastle at the bow?",opts:["Sternpost","Stem","Mast","Bulwark"],ans:1,insight:"STEM = vertical structural member at the very bow, running from keel up to the forecastle."},{n:74,topic:"Parts of a Ship",q:"The protective side wall above the weather deck is the:",opts:["Bulwark","Bulkhead","Passageway","Overhead"],ans:0,insight:"BULWARK = low wall along the sides of the weather deck preventing crew and cargo from going overboard."},{n:75,topic:"Parts of a Ship",q:"Decks above the weather deck form part of the:",opts:["Keel","Rigging","Superstructure","Hull"],ans:2,insight:"SUPERSTRUCTURE = any structure built above the weather deck — bridge, cabins, funnels. Hull is below."},{n:76,topic:"Parts of a Ship",q:"The heavy weight dropped to hold a ship in place is the:",opts:["Dog","Keel","Anchor","Propeller"],ans:2,insight:"ANCHOR = heavy metal device attached by chain. When dropped to seabed, its weight and flukes hold the ship."},{n:77,topic:"Parts of a Ship",q:"When you 'dog down' a hatch, you are:",opts:["Opening it with a key","Securing it by closing the handles","Climbing through it","Removing it from its frame"],ans:1,insight:"'Dog it down' = close and secure all dog handles on a watertight hatch, making it watertight."},{n:78,topic:"Parts of a Ship",q:"To 'lay below' on a ship means to:",opts:["Rest on deck","Go downstairs (to a lower deck)","Swim below the waterline","Tie a rope"],ans:1,insight:"'Lay below' = go down to a lower deck. Ships use unique directional vocabulary."},{n:79,topic:"Parts of a Ship",q:"To 'lay topside' means:",opts:["Going downstairs","Going up from one deck to another","Jumping overboard","Docking at port"],ans:1,insight:"'Lay topside' = move upward from one deck to another. Contrast: 'lay below' means going down."},{n:80,topic:"Parts of a Ship",q:"The keel is described as the ___ of the ship:",opts:["Hull","Backbone","Superstructure","Rigging"],ans:1,insight:"The text: 'The keel, also called the backbone of a ship.' It runs full length of the bottom, holding all together."},{n:81,topic:"Parts of a Ship",q:"Entrances from one compartment to another on the same level are called:",opts:["Hatches","Ports","Doors","Overheads"],ans:2,insight:"DOOR = entrance between compartments on same deck level. HATCH = opening between decks (vertical)."},{n:82,topic:"Parts of a Ship",q:"According to the text, when you close a door or watertight hatch you:",opts:["Lock it","Secure it","Dog it","Seal it"],ans:1,insight:"The text: 'When you close a door or watertight hatch, you secure it.' Precise nautical term."},{n:83,topic:"Parts of a Ship",q:"Instead of 'scrubbing the floor', on a ship you say:",opts:["Scrub the deck","Swab the deck","Wash the bulkhead","Clean the overhead"],ans:1,insight:"'Swab the deck' is the classic nautical phrase. FLOOR → DECK. Action = 'swabbing' (mopping)."},{n:84,topic:"Parts of a Ship",q:"Instead of 'washing the walls', on a ship you say:",opts:["Wash the deck","Swab the bulkhead","Scrub the bulkhead","Clean the overhead"],ans:2,insight:"WALL → BULKHEAD. The text: 'you swab the deck and scrub the bulkheads.'"},{n:85,topic:"Parts of a Ship",q:"Below the waterline, the stem reaches from the keel to the:",opts:["Stern","Poop deck","Forecastle","Mast"],ans:2,insight:"The stem is at the bow (front). It connects keel to forecastle at the bow of the ship."},{n:86,topic:"Parts of a Ship",q:"A bulbous bow is located:",opts:["At the stern","At the top of the mast","Below the waterline at the front of the hull","On the weather deck"],ans:2,insight:"BULBOUS BOW = rounded protrusion below waterline at the bow. Reduces wave resistance, improves fuel efficiency."},{n:87,topic:"Parts of a Ship",q:"What is the function of a propeller?",opts:["It steers the ship","It drives / propels the ship forward","It signals other ships","It measures water depth"],ans:1,insight:"PROPELLER creates thrust by rotating its blades against water. The RUDDER steers. Together = motion and direction."},{n:88,topic:"Parts of a Ship",q:"A bulwark lines which deck?",opts:["The keel","The weather deck","The poop deck","The forecastle"],ans:1,insight:"BULWARK is the low wall/barrier running along the edges of the weather deck."},{n:89,topic:"Parts of a Ship",q:"To 'turn to' on a ship means:",opts:["Change direction","Get up and go to work","Close a hatch","Dock at port"],ans:1,insight:"'Turn to' = naval command meaning 'begin work' or 'get to your station.' Shipboard equivalent of 'get to work.'"},{n:90,topic:"Parts of a Ship",q:"The text says the mast 'is still present on ships, but...':",opts:["it now supports bigger sails","it does not support sails","it is only decorative","it is used for anchoring"],ans:1,insight:"The text: 'A mast is still present on ships, but it does not support sails. Modern masts carry flags and signal lights.'"},{n:91,topic:"Parts of a Ship",q:"True or False: The poop deck is at the front of the ship.",opts:["True","False — it is at the rear (stern)","True — between bow and stern","False — it is below the waterline"],ans:1,insight:"FALSE. POOP DECK = STERN (rear). FORECASTLE = BOW (front). A common exam trap."},{n:92,topic:"Parts of a Ship",q:"True or False: The waterline is the part of the ship above the hull.",opts:["True","False — it is where the hull surface meets the water","True — it is the highest point","False — it equals the keel"],ans:1,insight:"FALSE. The waterline is the LINE where the ship's hull meets the water surface."},{n:93,topic:"Parts of a Ship",q:"Which word best describes the 'dog' on a watertight door?",opts:["A ventilation fan","The hinges of the door","The lever handle that secures the door","The glass porthole"],ans:2,insight:"DOG = the lever-type handle/clamp rotated to create a watertight seal. Multiple dogs are tightened in sequence."},{n:94,topic:"Parts of a Ship",q:"'Scrub the bulkheads' is the nautical equivalent of:",opts:["Mop the floor","Wash the walls","Clean the windows","Tighten the rigging"],ans:1,insight:"BULKHEAD = wall. Key swap: bulkhead (wall), deck (floor), overhead (ceiling), ladder (stairs)."},{n:95,topic:"Parts of a Ship",q:"The text states every ship has the same parts. Which is described as essential?",opts:["Mast","Poop deck","Hull or frame","Superstructure"],ans:2,insight:"The text: 'every ship has a hull or frame.' The hull is the fundamental structural element."},{n:96,topic:"Parts of a Ship",q:"Match: 'A device with rotating blades that drives a ship' = ___",opts:["Mast","Keel","Propeller","Sternpost"],ans:2,insight:"PROPELLER = rotating blade device that drives the ship. Mast = navigation. Keel = structure. Sternpost = structure."},{n:97,topic:"Would – Past Habits",q:"What is the primary use of 'would' in this grammar topic?",opts:["Expressing future possibilities","Expressing repeated or habitual actions in the past","Making polite requests in the present","Describing current preferences"],ans:1,insight:"WOULD here = past habits/routines that no longer happen. E.g.: 'Every summer, we would go to the lake.'"},{n:98,topic:"Would – Past Habits",q:"Which sentence correctly uses 'would' for a past habit?",opts:["I would be very thin when I was young.","She would love ice cream as a child.","We would sit around the campfire every summer.","They would own a big house back then."],ans:2,insight:"'Sit' is an action verb → WOULD works. 'Be', 'love', 'own' are stative → only 'used to'."},{n:99,topic:"Would – Past Habits",q:"With which type of verbs can 'would' NOT express past habits?",opts:["Action verbs","Stative verbs","Dynamic verbs","Physical action verbs"],ans:1,insight:"STATIVE VERBS (be, love, hate, know, own, belong) describe states. 'Would' only works with action verbs."},{n:100,topic:"Would – Past Habits",q:"Which sentence is INCORRECT for expressing a past state?",opts:["Tom used to be very thin when he was younger.","Tom would be very thin when he was younger.","She used to have a cat when she was little.","My parents used to live in the countryside."],ans:1,insight:"'BE' is stative. You CANNOT say 'would be' for a past state. Only 'used to be' is correct."},{n:101,topic:"Would – Past Habits",q:"What verb form follows 'would' in the affirmative?",opts:["To + infinitive","Base form of the verb (without 'to')","Past participle","Gerund (-ing form)"],ans:1,insight:"Would + BASE VERB. 'She would tell us stories' ✓. NOT 'would to tell' ✗ or 'would telling' ✗."},{n:102,topic:"Would – Past Habits",q:"What is the contracted negative form of 'would not'?",opts:["not would","wouldn't","no would","didn't would"],ans:1,insight:"WOULDN'T = would not. 'She wouldn't eat vegetables' = 'She would not eat vegetables.'"},{n:103,topic:"Would – Past Habits",q:"Which sentence uses 'wouldn't' CORRECTLY?",opts:["She wouldn't own a car when she was young.","She wouldn't eat vegetables when she was a child.","He wouldn't be a teacher back then.","They wouldn't know the answer in those days."],ans:1,insight:"'Eat' is action → 'wouldn't eat' ✓. 'Own', 'be', 'know' are stative → 'wouldn't + stative' ✗ for past habits."},{n:104,topic:"Would – Past Habits",q:"Which is an example of a STATIVE verb?",opts:["Run","Jump","Believe","Swim"],ans:2,insight:"BELIEVE = stative verb (thought/cognition). Run, jump, swim = physical action verbs."},{n:105,topic:"Would – Past Habits",q:"Which is an example of a PHYSICAL action verb?",opts:["Remember","Love","Seem","Write"],ans:3,insight:"WRITE = physical action verb. Remember = mental stative. Love = emotional stative. Seem = state of being."},{n:106,topic:"Would – Past Habits",q:"'When I was younger I ___ spend hours kicking a ball.' Which is/are correct?",opts:["would / used to (both correct)","would only","used to only","neither is correct"],ans:0,insight:"'Spend/kick' = action verbs → BOTH 'would' and 'used to' are interchangeable here."},{n:107,topic:"Would – Past Habits",q:"'I ___ a pet cat when I was a kid.' Which is most accurate?",opts:["would have (only)","used to have (only — 'have' here is stative: possession)","used to have / would have (both fine)","had (simple past only)"],ans:1,insight:"'Have' as possession is STATIVE → only 'used to'. 'Would have' suggests conditional, not habitual possession."},{n:108,topic:"Would – Past Habits",q:"'We ___ camping every summer as a family.' Which is correct?",opts:["used to go (only)","would go / used to go (both)","would go (only)","went (only)"],ans:1,insight:"'Go camping' = action → both 'would go' and 'used to go' are correct and interchangeable."},{n:109,topic:"Would – Past Habits",q:"'She ___ spinach when she was younger.' (negative) Which is correct?",opts:["wouldn't like","didn't use to like / used not to like","Both are incorrect","Only 'used to' — 'like' is stative"],ans:3,insight:"'Like' = stative (emotion/preference). Only 'used to' works for past state: 'didn't use to like' ✓."},{n:110,topic:"Would – Past Habits",q:"'Mrs Cooper ___ live near the school.' Which is correct for a PAST STATE?",opts:["would only","used to only","both would and used to","neither; use simple past only"],ans:1,insight:"'Live' describes where she resided = past state. States require 'used to', not 'would'."},{n:111,topic:"Would – Past Habits",q:"Which sentence correctly uses 'would' for a past mental action?",opts:["I would own a bicycle back then.","She would seem very quiet in class.","He would decide to study every evening.","They would consist of ten members."],ans:2,insight:"'Decide' = mental ACTION verb (a process of choosing). Own/seem/consist = stative."},{n:112,topic:"Would – Past Habits",q:"Which verb is a stative verb related to RELATIONSHIPS?",opts:["Grow","Belong","Analyse","Develop"],ans:1,insight:"BELONG = stative verb expressing a relationship of ownership/membership."},{n:113,topic:"Would – Past Habits",q:"Which is a stative verb related to the SENSES?",opts:["Run","Jump","Smell (perception)","Create"],ans:2,insight:"SMELL (as perception, 'It smells nice') = stative sense verb. Run, jump, create = action verbs."},{n:114,topic:"Would – Past Habits",q:"When describing a PAST STATE, you should use:",opts:["would + base verb","used to + base verb","would + infinitive with to","used to + gerund"],ans:1,insight:"Past states REQUIRE 'used to + base verb'. 'Would' is for past ACTIONS/habits only."},{n:115,topic:"Would – Past Habits",q:"'She would tell us stories.' This implies:",opts:["She is still telling stories now","She told stories regularly in the past but may no longer do so","She will tell stories in the future","She wants to tell stories"],ans:1,insight:"'Would + verb' for past habits implies the activity was regular in the past but has now stopped."},{n:116,topic:"Would – Past Habits",q:"'I ___ a lot of toys in my bedroom.' Which is correct?",opts:["would have (only)","both would and used to","used to have only (stative — possession)","neither; use simple past"],ans:2,insight:"'Have' as possession = stative. Only 'used to have' is correct. This is a past state, not a repeated action."},{n:117,topic:"Would – Past Habits",q:"Which process verb CAN be used with 'would' for past habits?",opts:["Belong","Know","Create","Love"],ans:2,insight:"CREATE = process/action verb (making something). Belong, know, love = stative verbs."},{n:118,topic:"Would – Past Habits",q:"The question form of 'would' is NOT normally used when talking about:",opts:["Future events","Present habits","Past habits","Hypothetical situations"],ans:2,insight:"The material notes: 'We don't normally use the question form of would for past habits.'"},{n:119,topic:"Would – Past Habits",q:"'I would always meet Mark at the library after school.' This indicates:",opts:["Meeting was a one-time event","Meeting was a regular past activity","Meeting will happen in the future","Meeting is a current habit"],ans:1,insight:"The word 'always' + 'would' = strong signal of a regular past habit, now finished."},{n:120,topic:"Would – Past Habits",q:"Which sentence is grammatically CORRECT?",opts:["She would be a nurse when she was young.","He would understand everything the teacher said.","They would play soccer every Saturday morning.","I would own three dogs as a child."],ans:2,insight:"'Play' = action verb ✓. 'Be'/'understand'/'own' = stative ✗. Only 'play' can follow 'would' for past habits."},{n:121,topic:"Would – Past Habits",q:"Identify the stative verb:",opts:["Jump","Calculate","Prefer","Develop"],ans:2,insight:"PREFER = stative (emotion/preference). Jump = physical action. Calculate = mental action. Develop = process."},{n:122,topic:"Would – Past Habits",q:"Which sentence uses 'used to' correctly for a PAST STATE?",opts:["We used to going hiking every weekend.","She used to hate broccoli when she was little.","They used to playing football.","I used to went to that school."],ans:1,insight:"'Used to hate' ✓ — 'hate' is stative and 'used to' correctly followed by base verb. Others have wrong grammar."},{n:123,topic:"Would – Past Habits",q:"'My grandparents ___ have computers at school.' Correct negative form:",opts:["didn't used to","wouldn't have / didn't use to have","used not have","would not had"],ans:1,insight:"'Have' (possess) = stative → 'used to'. Negative: 'didn't use to have' or 'wouldn't have'."},{n:124,topic:"Would – Past Habits",q:"Which is a stative verb describing a STATE OF BEING?",opts:["Run","Swim","Seem","Calculate"],ans:2,insight:"SEEM = state of being verb. 'She seems tired' = a current state, not an action."},{n:125,topic:"Would – Past Habits",q:"'My favourite teacher would tell us stories.' What type of verb is 'tell'?",opts:["Stative","Action / dynamic","State of being","Emotional state"],ans:1,insight:"TELL = action/dynamic verb (the act of narrating). Performed repeatedly → can follow 'would'."},{n:126,topic:"Would – Past Habits",q:"Which sentence CANNOT use 'would'?",opts:["I would visit my grandparents every summer.","We would sit by the fire.","She would know the right answer back then.","He would walk to school every day."],ans:2,insight:"KNOW = stative → 'she would know' ✗. Use 'she used to know.' Visit, sit, walk = action → 'would' works."},{n:127,topic:"Would – Past Habits",q:"'Our teacher ___ shout at us.' Both forms possible because 'shout' is an action verb:",opts:["would only","used to only","both would and used to","neither form works"],ans:2,insight:"'Shout' = action verb. Therefore BOTH 'would shout' and 'used to shout' are correct and interchangeable."},{n:128,topic:"Would – Past Habits",q:"A stative verb related to EMOTIONS is:",opts:["Grow","Hate","Develop","Swim"],ans:1,insight:"HATE = emotional stative. You feel hatred — you don't 'do' hating. Cannot follow 'would' for past habits."},{n:129,topic:"Would – Past Habits",q:"A stative verb related to THOUGHTS is:",opts:["Run","Create","Understand","Jump"],ans:2,insight:"UNDERSTAND = cognitive stative. 'I understand the rule' = a mental state, not a process."},{n:130,topic:"Would – Past Habits",q:"Which statement about 'would' for past habits is TRUE?",opts:["It can be used with any verb","It can only be used with stative verbs","It is used for actions repeated in the past that have now stopped","It is used for present routines"],ans:2,insight:"KEY RULE: 'Would' for past habits = repeated actions in the past that have NOW STOPPED."},{n:131,topic:"Would – Past Habits",q:"'She would ___ (talk) for hours about her travels.' Correct form:",opts:["talked","talking","talk","to talk"],ans:2,insight:"Would + BASE VERB (bare infinitive). TALK — not talked, talking, or to talk."},{n:132,topic:"Would – Past Habits",q:"What is the correct AFFIRMATIVE structure for 'would' + past habit?",opts:["Subject + used to + base verb","Subject + would + base verb","Subject + would + past participle","Subject + would + to + infinitive"],ans:1,insight:"Structure: SUBJECT + WOULD + BASE VERB. E.g.: 'She would visit her grandmother every weekend.'"},{n:133,topic:"Would – Past Habits",q:"'They ___ play soccer every Saturday.' Both options possible because:",opts:["play is a stative verb","play is an action verb — both would and used to work","only used to works with play","neither is acceptable"],ans:1,insight:"PLAY = action verb. With action verbs for past habits, 'would play' and 'used to play' are interchangeable."},{n:134,topic:"Would – Past Habits",q:"Which verb below is classified as a MENTAL action verb?",opts:["Swim","Write","Decide","Jump"],ans:2,insight:"DECIDE = mental action verb (the act of making a choice). A process you can 'do'."},{n:135,topic:"Would – Past Habits",q:"'I would always ___ (meet) Mark at the library.' Which form required after 'would'?",opts:["met","meeting","to meet","meet"],ans:3,insight:"Would + MEET (bare infinitive, base form). Never 'met' (past), 'meeting' (gerund), or 'to meet'."},{n:136,topic:"Would – Past Habits",q:"'I ___ (believe) in ghosts, but now I'm not so sure.' Which is correct?",opts:["would believe (only)","used to believe (only)","both equally fine","neither; use simple past"],ans:1,insight:"BELIEVE = stative → must use 'used to believe'. 'Would believe' ✗ for a past state."},{n:137,topic:"Would – Past Habits",q:"Which PROCESS verb can follow 'would' for past habits?",opts:["Own","Love","Grow","Hate"],ans:2,insight:"GROW = process verb (a change/development over time). Own, love, hate = stative verbs."},{n:138,topic:"Would – Past Habits",q:"'She would ___ us stories every night.' Fill the blank:",opts:["told","telling","tell","to tell"],ans:2,insight:"Would + TELL (base form). Classic example from study material: 'She would tell us stories.'"},{n:139,topic:"Would – Past Habits",q:"True or False: 'Would' and 'used to' are ALWAYS interchangeable.",opts:["True — identical meaning","False — 'would' can't express past states; 'used to' can","True — but only with action verbs","False — 'used to' can't express past habits"],ans:1,insight:"FALSE. Interchangeable only with ACTION verbs. 'Would' CANNOT describe past states."},{n:140,topic:"Would – Past Habits",q:"Which sentence correctly describes a past PHYSICAL action using 'would'?",opts:["I would own a farm as a child.","He would prefer classical music back then.","She would run five kilometres every morning.","They would know all the answers."],ans:2,insight:"RUN = physical action ✓. Own = stative (possession) ✗. Prefer = stative (preference) ✗. Know = stative ✗."},{n:141,topic:"Would – Past Habits",q:"'They ___ (to play) soccer every Saturday morning.' Activity 1 answer:",opts:["would play / used to play (both)","would play only","used to play only","played only"],ans:0,insight:"PLAY = action verb → both 'would play' and 'used to play' are correct."},{n:142,topic:"Would – Past Habits",q:"'Mrs Cooper used to / would wear her glasses on her head.' Possible because:",opts:["wear is a stative verb","wear is an action verb","wear is a state of being","wear expresses an emotion"],ans:1,insight:"WEAR = action verb (physical act of having clothing on). Action verbs can use BOTH 'would' and 'used to'."},{n:143,topic:"Would – Past Habits",q:"'Mrs Cooper used to / ___ live near the school.' Why only 'used to'?",opts:["Because 'live' requires a gerund","Because 'live' here is stative — a past state (location)","Because 'would' needs a time expression","Because 'live' is not an English verb"],ans:1,insight:"'LIVE' here = WHERE she resided = past state. States require 'used to'. 'Would live' ✗ for a state."},{n:144,topic:"Would – Past Habits",q:"The correct negative sentence using 'would' for a past habit is:",opts:["I would not playing outside after school.","He wouldn't to eat meat as a child.","She wouldn't stay up late on weekdays.","They would not owned a television."],ans:2,insight:"'She wouldn't stay' ✓ = wouldn't + base verb. Options a, b, d have wrong verb forms after 'wouldn't'."},{n:145,topic:"Comparative Adverbs",q:"What is an adverb?",opts:["A word that names a person, place, or thing","A word that modifies a noun","A word that modifies a verb, adjective, or another adverb","A word that connects clauses"],ans:2,insight:"ADVERB = a modifier. It describes VERBS (run quickly), ADJECTIVES (very tall), or OTHER ADVERBS (extremely slowly)."},{n:146,topic:"Comparative Adverbs",q:"A comparative adverb is used to:",opts:["Describe one action in isolation","Compare two actions","Express frequency only","Indicate place only"],ans:1,insight:"COMPARATIVE ADVERB = compares TWO actions. 'Joe ran fast, but Mary ran FASTER.' Always two things."},{n:147,topic:"Comparative Adverbs",q:"How do you form the comparative of a ONE-syllable adverb?",opts:["Add 'more' before it","Add '-er' to the end","Add '-est' to the end","Use 'less' before it"],ans:1,insight:"ONE-SYLLABLE RULE: add -ER. fast → faster | hard → harder | high → higher | long → longer."},{n:148,topic:"Comparative Adverbs",q:"Comparative form of 'fast':",opts:["more fast","fastest","faster","more faster"],ans:2,insight:"FAST → FASTER (-er rule). 'More fast' ✗. 'Fastest' ✗ (superlative). 'More faster' ✗ (double comparative)."},{n:149,topic:"Comparative Adverbs",q:"How do you form the comparative of a TWO-OR-MORE-syllable adverb?",opts:["Add '-er'","Add 'most'","Place 'more' before the adverb","Add '-est'"],ans:2,insight:"TWO+-SYLLABLE RULE: use MORE in front. quickly → MORE quickly | carefully → MORE carefully."},{n:150,topic:"Comparative Adverbs",q:"Comparative form of 'quickly':",opts:["quicklier","more quickly","quicker","most quickly"],ans:1,insight:"QUICKLY → MORE QUICKLY. Ends in -ly (two syllables) → use 'more'. 'Quicklier' ✗. 'Most quickly' ✗ (superlative)."},{n:151,topic:"Comparative Adverbs",q:"Which word indicates a REDUCTION in a comparative adverb comparison?",opts:["more","most","less","least"],ans:2,insight:"LESS = opposite of 'more'. 'She visits more often' (increase) vs. 'She visits LESS often' (reduction)."},{n:152,topic:"Comparative Adverbs",q:"Irregular comparative of 'well':",opts:["weller","more well","best","better"],ans:3,insight:"WELL → BETTER (irregular). 'Best' = superlative. Key irregulars: well/better, badly/worse, far/further."},{n:153,topic:"Comparative Adverbs",q:"Irregular comparative of 'badly':",opts:["more badly","badlier","worse","worst"],ans:2,insight:"BADLY → WORSE (irregular). 'Worst' = superlative. Know all irregulars: well/better, badly/worse, far/further."},{n:154,topic:"Comparative Adverbs",q:"Comparative form of 'far':",opts:["farer","more far","further / farther","farthest"],ans:2,insight:"FAR → FURTHER or FARTHER (both acceptable). 'Farthest/furthest' = superlative forms."},{n:155,topic:"Comparative Adverbs",q:"We often use ___ with comparative adverbs to complete comparisons:",opts:["then","as","than","so"],ans:2,insight:"Use THAN (not 'then') in comparisons. 'She works harder THAN I do.' 'Then' = time sequence."},{n:156,topic:"Comparative Adverbs",q:"Which sentence uses a comparative adverb CORRECTLY?",opts:["She sings more beautiful than her sister.","He drives more carefully than Peter.","I work harder then I used to.","They arrived more quick than expected."],ans:1,insight:"'More carefully' ✓ (-ly → more). 'More beautiful' ✗ (adjective). 'Harder THEN' ✗ (should be 'than'). 'More quick' ✗ (should be 'more quickly')."},{n:157,topic:"Comparative Adverbs",q:"Activity 1: 'My new oven works a lot ___ (good) my old oven.'",opts:["more good than","better than","gooder than","goodly than"],ans:1,insight:"WELL → BETTER (irregular). Adverb form of 'good' = 'well' → comparative = 'better than'."},{n:158,topic:"Comparative Adverbs",q:"Activity 1: 'It heats up much ___ (quick) my old oven.'",opts:["quicker than","more quickly than","more quicker than","quickly than"],ans:1,insight:"QUICKLY = -ly adverb → use MORE. 'More quickly than' ✓. 'Quicker than' ✗ (adjective form)."},{n:159,topic:"Comparative Adverbs",q:"Activity 2: 'Ana runs faster ___ Pat ___.' Correct completion:",opts:["then / runs","than / runs","than / does","then / does"],ans:2,insight:"THAN (not 'then') + auxiliary verb (not repeated main verb). 'Faster than Pat DOES' ✓."},{n:160,topic:"Comparative Adverbs",q:"Activity 2: 'The white coat is warmer ___ the gray one.'",opts:["then","that","as","than"],ans:3,insight:"Comparison = THAN. 'The white coat is WARMER THAN the gray one.' 'Then' = time sequence."},{n:161,topic:"Comparative Adverbs",q:"Activity 2: 'My computer is more efficient ___.' Correct possessive completion:",opts:["than your","than yours","then yours","than you"],ans:1,insight:"After 'than', use possessive pronoun 'yours' (= your computer). 'Than your' = incomplete."},{n:162,topic:"Comparative Adverbs",q:"An adverb that describes HOW an action is done is an adverb of:",opts:["Frequency","Time","Manner","Place"],ans:2,insight:"MANNER adverb = HOW. 'She sings beautifully.' Types: manner (how), time (when), place (where), frequency (how often)."},{n:163,topic:"Comparative Adverbs",q:"Which of these is an adverb of FREQUENCY?",opts:["Quickly","Everywhere","Yesterday","Often"],ans:3,insight:"OFTEN = adverb of frequency. Quickly = manner. Everywhere = place. Yesterday = time."},{n:164,topic:"Comparative Adverbs",q:"Comparative form of 'hard':",opts:["more hard","hardlier","harder","most hard"],ans:2,insight:"HARD → HARDER (one syllable → -er). 'He works hard' (adverb) → 'He works harder than me'."},{n:165,topic:"Comparative Adverbs",q:"Comparative form of 'early' (irregular):",opts:["more early","earlier","earlyest","most early"],ans:1,insight:"EARLY → EARLIER. Although 2 syllables ending in -y, it follows the -er pattern: earlier, not 'more early'."},{n:166,topic:"Comparative Adverbs",q:"Which sentence correctly avoids repeating the main verb after 'than'?",opts:["She runs faster than he runs.","She runs faster than he does.","She runs faster than him runs.","She runs faster then he does."],ans:1,insight:"After 'than', use AUXILIARY VERB, not the main verb. 'Than he DOES' ✓. 'Than he runs' ✗."},{n:167,topic:"Comparative Adverbs",q:"Comparative form of 'little' (irregular):",opts:["littler","more little","less","lesser"],ans:2,insight:"LITTLE → LESS (irregular). Standard comparative used in comparisons of quantity/degree."},{n:168,topic:"Comparative Adverbs",q:"Comparative form of 'much' (irregular):",opts:["mucher","more much","more","most"],ans:2,insight:"MUCH → MORE (irregular). 'Most' = superlative. 'Mucher' and 'more much' ✗."},{n:169,topic:"Comparative Adverbs",q:"Activity 2: 'Cho's package arrived more quickly ___ Kelly's ___.'",opts:["then Kelly's did","than Kelly's was","than Kelly's did","then Kelly's was"],ans:2,insight:"THAN (comparison) + DID (past, matching 'arrived'). 'Was' ✗ (wrong auxiliary). 'Then' ✗ (time)."},{n:170,topic:"Comparative Adverbs",q:"Activity 2: 'Dave is 27. His sister is older ___.'",opts:["than he does","than he is","then he is","then he does"],ans:1,insight:"Age comparison uses BE: 'older THAN HE IS' ✓. 'Than he does' ✗ (age is a state → 'is')."},{n:171,topic:"Comparative Adverbs",q:"Which sentence about completing comparisons is CORRECT?",opts:["My car was more expensive than Ellen's.","My car was more expensive then Ellen's.","My car was most expensive than Ellen's.","My car was expensive than Ellen's."],ans:0,insight:"'More expensive than Ellen's' ✓ — possessive pronoun after 'than'. 'Then' ✗ (time). 'Most' ✗ (superlative)."},{n:172,topic:"Comparative Adverbs",q:"Activity 1: 'Gerry works a lot ___ (hard) he used to.'",opts:["hardlier than","harder than","more harder than","hard than"],ans:1,insight:"HARD → HARDER (one-syllable -er rule). 'More harder' ✗ (double comparative)."},{n:173,topic:"Comparative Adverbs",q:"Activity 1: 'People are creating garbage ___ (rapid) they used to.'",opts:["rapidlier than","more rapidly than","more rapid than","rapider than"],ans:1,insight:"RAPIDLY = -ly adverb → MORE RAPIDLY. 'More rapid' ✗ (adjective). Answer: MORE RAPIDLY THAN."},{n:174,topic:"Comparative Adverbs",q:"In formal speech after 'than', which form is preferred?",opts:["Object pronoun alone (than him)","Subject pronoun + auxiliary verb (than he is)","Possessive pronoun (than his)","No pronoun needed"],ans:1,insight:"FORMAL: 'Bob is taller than HE IS' (subject + auxiliary). INFORMAL: 'than him' (object pronoun) is acceptable."},{n:175,topic:"Comparative Adverbs",q:"True/False (article): 'Everyone agrees consumer products improve their lives.'",opts:["True","False — SOME people think so, not everyone","True — stated as fact","False — article says no one benefits"],ans:1,insight:"FALSE. The article says 'SOME people think' — not everyone agrees. Key reading comprehension detail."},{n:176,topic:"Comparative Adverbs",q:"True/False (article): 'Consumer societies help the environment.'",opts:["True","False — consumer societies create a lot of waste","True — they are eco-friendly","Partially true"],ans:1,insight:"FALSE. The article states consumer societies 'create a lot of waste.' They harm, not help, the environment."},{n:177,topic:"Comparative Adverbs",q:"Comparative form of 'carefully':",opts:["carefullier","more careful","more carefully","carefuller"],ans:2,insight:"CAREFULLY → MORE CAREFULLY (-ly adverb → 'more'). 'More careful' ✗ (adjective form, not adverb)."},{n:178,topic:"Comparative Adverbs",q:"Comparative form of 'high' (one syllable):",opts:["more high","highly","higher","highest"],ans:2,insight:"HIGH → HIGHER (-er rule for one syllable). 'Highly' = different adverb (very/greatly). 'Highest' = superlative."},{n:179,topic:"Comparative Adverbs",q:"Comparative form of 'slowly':",opts:["slower","more slow","slowlier","more slowly"],ans:3,insight:"SLOWLY → MORE SLOWLY (-ly adverb → 'more'). 'Slower' ✗ (adjective form: 'slower car')."},{n:180,topic:"Comparative Adverbs",q:"Which is INCORRECT use of 'less'?",opts:["She visits less often than before.","He drives less carefully than his brother.","They arrived less earlier than expected.","I work less hard these days."],ans:2,insight:"'LESS EARLIER' ✗ — can't use 'less' with a comparative form. Say 'less early' (base adverb)."},{n:181,topic:"Comparative Adverbs",q:"Activity 1: 'It burns food ___ (often) my old one!'",opts:["often than","more often than","oftener than","most often than"],ans:1,insight:"OFTEN → MORE OFTEN (2 syllables → 'more' rule) + THAN. 'More often than' ✓."},{n:182,topic:"Comparative Adverbs",q:"Activity 2: 'Ellen buys nicer clothes ___.'",opts:["than I am","than I do","then I do","than me does"],ans:1,insight:"'THAN I DO' ✓ — buying is action → 'do'. 'Than I am' ✗ (would be for states/qualities)."},{n:183,topic:"Comparative Adverbs",q:"Activity 2: 'Cars are expensive, but houses are ___.'",opts:["more expensive than","more expensive (no 'than' needed — context is clear)","most expensive","expensiver"],ans:1,insight:"When the second element is CLEAR from context, 'than + second part' can be omitted."},{n:184,topic:"Comparative Adverbs",q:"Activity 2: 'Does your stereo play music more loudly than your old one ___?'",opts:["was","did","played","is"],ans:1,insight:"'Play' (past context) → auxiliary DID. 'Than your old one DID' ✓. 'Was' ✗ (playing isn't a state)."},{n:185,topic:"Comparative Adverbs",q:"Activity 2: 'Harry's motorcycle is newer than ___.'",opts:["my","me","mine","I"],ans:2,insight:"Use POSSESSIVE PRONOUN 'mine' (= my motorcycle) after 'than'. 'Than my' ✗ (incomplete). 'Than me' ✗."},{n:186,topic:"Comparative Adverbs",q:"Which comparative adverb appears in the consumer society article?",opts:["more comfortably","more loudly","more carefully","more slowly"],ans:0,insight:"The article: 'People in consumer societies tend to live MORE COMFORTABLY.' Real-world context example."},{n:187,topic:"Comparative Adverbs",q:"Most one-syllable adverbs share the same form as their equivalent:",opts:["nouns","adjectives","pronouns","conjunctions"],ans:1,insight:"FAST is both adjective ('a fast car') and adverb ('he drives fast'). Context tells you which it is."},{n:188,topic:"Comparative Adverbs",q:"'He drives fast / a fast car.' In 'He drives fast', 'fast' is a(n):",opts:["Adjective modifying 'car'","Adverb modifying 'drives'","Noun","Conjunction"],ans:1,insight:"'He drives FAST' → fast modifies the VERB 'drives' → ADVERB. 'A FAST car' → modifies NOUN → ADJECTIVE."},{n:189,topic:"Comparative Adverbs",q:"'Gas prices are rising faster ___ food prices.' Correct word:",opts:["then","that","than","as"],ans:2,insight:"Comparison requires THAN. From the study material table: 'rising | faster / more rapidly | THAN | food prices.'"},{n:190,topic:"Comparative Adverbs",q:"Which correctly completes: 'Mark works ___ Jeff.'",opts:["harder than","more hard than","hardlier than","hard more than"],ans:0,insight:"HARD → HARDER (one-syllable -er rule) + THAN. The study material uses this exact example."},{n:191,topic:"Comparative Adverbs",q:"'I forget things ___ (often) I used to.' Correct form:",opts:["often than","more often than","oftener than","most often than"],ans:1,insight:"OFTEN → MORE OFTEN (2 syllables → 'more' + THAN). From the study material examples."},{n:192,topic:"Comparative Adverbs",q:"Which is the ASSIGNMENT example of a correct comparative sentence?",opts:["A camping vacation is cheaper then a resort.","Your sleep will be more comfortable at a resort.","Camping is the most fun option available.","A resort is cheaper than a camping vacation."],ans:1,insight:"'MORE COMFORTABLE at a resort' ✓ (comparative). Option a: 'then' should be 'than'. Option c: superlative."}];
+
+/* ════════════════════════════════════════
+   TIPS DATA
+════════════════════════════════════════ */
+const TIPS={
+  "Tag Questions":{color:"var(--tag)",emoji:"🏷️",tips:[
+    "Golden rule: positive main clause → NEGATIVE tag. Negative main clause → POSITIVE tag. Polarity ALWAYS flips.",
+    "The tag always reuses the SAME auxiliary verb as the main clause. No auxiliary? Supply do/does/did.",
+    "Irregular tags to memorise: 'I am...' → aren't I? | 'Let's...' → shall we? | 'Everyone is...' → aren't they? | Imperatives → will/won't you?",
+    "RISING intonation (voice goes up) = you're genuinely unsure and need information. FALLING intonation = you already know and just want confirmation.",
+    "'This/that' → tag pronoun: IT. 'These/those' → tag pronoun: THEY. Never use the demonstrative itself in the tag.",
+    "Negative words (never, nobody, nothing, hardly) make a clause SEMANTICALLY negative → the tag is affirmative.",
+    "'You'd better' = 'you had better' → tag: hadn't you? Always check what 'would/have/had/should' is hiding in a contraction.",
+    "Practice method: take any 10 sentences from your textbook and convert each one into a tag question. Time yourself — aim for under 10 seconds per sentence."
+  ]},
+  "Parts of a Ship":{color:"var(--ship)",emoji:"⚓",tips:[
+    "Master the 5 key vocabulary swaps: FLOOR = deck | WALL = bulkhead | STAIRS = ladder | CEILING = overhead | CORRIDOR = passageway.",
+    "Directions: BOW = front | STERN = back | PORT = left | STARBOARD = right. Mnemonic: PORT has 4 letters → LEFT has 4 letters.",
+    "KEEL = backbone (runs along the bottom) | HULL = the entire shell | STEM = bow post | STERNPOST = stern post | MAST = vertical pole.",
+    "A DOG is not an animal here — it's the lever-type handle that seals a watertight hatch. 'Dog it down' = lock/secure it.",
+    "Going directions: ALOFT = up into the mast/rigging | TOPSIDE = up to another deck | BELOW = down to a lower deck.",
+    "The POOP DECK is at the STERN (rear), not the bow. The FORECASTLE is at the BOW (front). Don't confuse them!",
+    "Modern masts no longer support sails. They carry flags, signal lights, radar, and antennas.",
+    "Flashcard technique: cover one column of your vocabulary list and try to produce the nautical term from the everyday word, then reverse."
+  ]},
+  "Would – Past Habits":{color:"var(--would)",emoji:"📖",tips:[
+    "WOULD + BASE VERB = repeated/habitual action in the past that has NOW STOPPED. E.g.: 'We would go to the lake every summer.'",
+    "CRITICAL: WOULD cannot be used with STATIVE verbs. Test: if you can't 'do' it (be, love, know, own, belong, seem), use USED TO instead.",
+    "Stative verb categories: Emotions (love, hate, prefer) | Thoughts (know, believe, understand) | Senses (see, smell) | Possession (have, own, belong) | Being (be, seem).",
+    "The question form of 'would' is NOT normally used for past habits. Use 'Did you use to...?' for questions about past habits.",
+    "Negative form: WOULDN'T + base verb (for actions). E.g.: 'She wouldn't eat vegetables.' But for states: 'She didn't use to like spicy food.'",
+    "Quick test — can you replace 'would' with 'used to' without major change in meaning? YES → it's probably an action verb. BIG change → likely a stative verb (use only 'used to').",
+    "BOTH 'would' and 'used to' work with action verbs. ONLY 'used to' works with stative verbs. 'Used to' is the more flexible of the two.",
+    "Write 5 sentences about YOUR past habits using 'would'. Then identify whether each verb is action or stative to check if you chose the right form."
+  ]},
+  "Comparative Adverbs":{color:"var(--comp)",emoji:"📊",tips:[
+    "Two rules: ONE-syllable adverbs → add -ER (fast→faster, hard→harder). TWO+ syllables or -ly ending → add MORE in front (quickly→more quickly).",
+    "Always use THAN (not 'then') in comparisons. 'Then' = time sequence. 'Than' = comparison. This is one of the most common errors.",
+    "LESS = the opposite of MORE. 'She visits more often' (increase) vs. 'she visits less often' (decrease). Use with base adverb, never with a comparative.",
+    "Irregular comparatives to memorise: well→better | badly→worse | far→further/farther | little→less | much→more | early→earlier.",
+    "After 'than', use an AUXILIARY VERB, not the main verb again. 'She runs faster than he DOES' ✓. 'She runs faster than he runs' ✗.",
+    "Many one-syllable adverbs look identical to their adjective counterparts (fast, hard, high). Context determines which it is: modifying a verb = adverb.",
+    "NEVER create a double comparative: 'more harder', 'more faster', 'more better' — all ✗. One comparative marker per adverb.",
+    "Mnemonic for than vs. then: THAN has an A for compArison. THEN has an E for timE sequence."
+  ]}
+};
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let state={
+  allQs:[...QUESTIONS],
+  queue:[],
+  index:0,
+  score:0,
+  answered:false,
+  wrongOnly:false,
+  wrongIds:[],
+  timedMode:false,
+  timer:null,
+  timerSec:20,
+  sessionResults:[],
+  lastConfig:null
+};
+
+/* ════════════════════════════════════════
+   UTILS
+════════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active')});
+  const el=$( id);
+  el.classList.add('active');
+  el.style.animation='none';
+  el.offsetHeight;
+  el.style.animation='';
+}
+
+function showToast(msg,ms=2200){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms);
+}
+
+/* ════════════════════════════════════════
+   HOME
+════════════════════════════════════════ */
+const selectedTopics=new Set(["Tag Questions","Parts of a Ship","Would – Past Habits","Comparative Adverbs"]);
+
+document.querySelectorAll('.topic-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    const t=card.dataset.topic;
+    if(selectedTopics.has(t)){selectedTopics.delete(t);card.classList.remove('selected')}
+    else{selectedTopics.add(t);card.classList.add('selected')}
+    updateStartBtn();
+  });
+});
+
+function updateStartBtn(){
+  $('btn-start').disabled=selectedTopics.size===0;
+}
+
+$('btn-select-all').addEventListener('click',function(){
+  const allSelected=selectedTopics.size===4;
+  if(allSelected){selectedTopics.clear();document.querySelectorAll('.topic-card').forEach(c=>c.classList.remove('selected'))}
+  else{["Tag Questions","Parts of a Ship","Would – Past Habits","Comparative Adverbs"].forEach(t=>{selectedTopics.add(t)});document.querySelectorAll('.topic-card').forEach(c=>c.classList.add('selected'))}
+  this.classList.toggle('active',!allSelected);
+  updateStartBtn();
+});
+
+let quickMode=false,timedMode=false;
+
+$('btn-shuffle').addEventListener('click',function(){
+  document.querySelectorAll('.btn-all').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+  quickMode=false;timedMode=false;
+  ["Tag Questions","Parts of a Ship","Would – Past Habits","Comparative Adverbs"].forEach(t=>selectedTopics.add(t));
+  document.querySelectorAll('.topic-card').forEach(c=>c.classList.add('selected'));
+  showToast("🔀 Shuffle mode: all 192 questions in random order");
+});
+$('btn-quick').addEventListener('click',function(){
+  document.querySelectorAll('.btn-all').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+  quickMode=true;timedMode=false;
+  showToast("⚡ Quick mode: 20 random questions");
+});
+$('btn-timed').addEventListener('click',function(){
+  document.querySelectorAll('.btn-all').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+  timedMode=true;quickMode=false;
+  showToast("⏱ Timed mode: 20 seconds per question");
+});
+
+$('btn-start').addEventListener('click',()=>startQuiz());
+$('btn-tips').addEventListener('click',()=>showTipsScreen());
+
+function startQuiz(wrongOnly=false){
+  let pool=wrongOnly?QUESTIONS.filter(q=>state.wrongIds.includes(q.n)):QUESTIONS.filter(q=>selectedTopics.has(q.topic));
+  pool=shuffle(pool);
+  if(quickMode&&!wrongOnly)pool=pool.slice(0,20);
+  state={...state,queue:pool,index:0,score:0,answered:false,wrongOnly,timedMode:timedMode&&!wrongOnly,sessionResults:[],wrongIds:[]};
+  state.lastConfig={wrongOnly,selectedTopics:new Set(selectedTopics),quickMode,timedMode};
+  showScreen('quiz');
+  $('timer-container').classList.toggle('hidden',!state.timedMode);
+  renderQuestion();
+}
+
+/* ════════════════════════════════════════
+   TIPS SCREEN
+════════════════════════════════════════ */
+function showTipsScreen(){
+  showScreen('tips');
+  const tabRow=$('tips-tabs');
+  const contentDiv=$('tips-content');
+  tabRow.innerHTML='';contentDiv.innerHTML='';
+  let first=true;
+  Object.entries(TIPS).forEach(([topic,data])=>{
+    const id=topic.replace(/\s+/g,'_');
+    const tab=document.createElement('button');
+    tab.className='tips-tab'+(first?' active':'');
+    tab.dataset.id=id;
+    tab.style.setProperty('--accent',data.color);
+    tab.textContent=data.emoji+' '+topic;
+    tabRow.appendChild(tab);
+
+    const panel=document.createElement('div');
+    panel.className='tips-panel'+(first?' active':'');
+    panel.id='panel_'+id;
+    panel.innerHTML=`<div class="tips-section-title" style="--accent:${data.color}">${data.emoji} ${topic}</div>`;
+    data.tips.forEach((tip,i)=>{
+      const item=document.createElement('div');
+      item.className='tip-item';
+      item.style.setProperty('--accent',data.color);
+      item.style.animationDelay=(i*.05)+'s';
+      item.innerHTML=`<span class="tip-n">${i+1}.</span>${tip}`;
+      panel.appendChild(item);
+    });
+    contentDiv.appendChild(panel);
+    first=false;
+  });
+
+  tabRow.addEventListener('click',e=>{
+    const tab=e.target.closest('.tips-tab');if(!tab)return;
+    tabRow.querySelectorAll('.tips-tab').forEach(t=>t.classList.remove('active'));
+    contentDiv.querySelectorAll('.tips-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    $('panel_'+tab.dataset.id).classList.add('active');
+  });
+}
+$('tips-back').addEventListener('click',()=>showScreen('home'));
+
+/* ════════════════════════════════════════
+   QUIZ ENGINE
+════════════════════════════════════════ */
+const TOPIC_COLORS={"Tag Questions":"var(--tag)","Parts of a Ship":"var(--ship)","Would – Past Habits":"var(--would)","Comparative Adverbs":"var(--comp)"};
+const KEYS=['1','2','3','4'];
+
+function renderQuestion(){
+  const q=state.queue[state.index];
+  if(!q){endQuiz();return;}
+  state.answered=false;
+
+  // Header
+  const badge=$('q-topic-badge');
+  badge.textContent=q.topic;
+  badge.style.setProperty('--topic-color',TOPIC_COLORS[q.topic]||'var(--gold)');
+
+  const total=state.queue.length;
+  const pct=Math.round(state.index/total*100);
+  $('q-counter').textContent=`Q ${state.index+1} / ${total}`;
+  $('q-pct').textContent=pct+'%';
+  $('progress-fill').style.width=pct+'%';
+  $('live-score').textContent=state.score;
+
+  // Card
+  const card=$('q-card');
+  card.classList.remove('shake','leaving');
+  card.style.animation='none';card.offsetHeight;card.style.animation='';
+
+  $('q-number').textContent=`Question ${state.index+1} of ${total}`;
+  $('q-text').textContent=q.q;
+
+  const grid=$('options-grid');
+  grid.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<div class="opt-key">${i+1}</div><div class="opt-text">${opt}</div>`;
+    btn.addEventListener('click',()=>selectAnswer(i));
+    grid.appendChild(btn);
+  });
+
+  // Insight panel
+  const ip=$('insight-panel');
+  ip.classList.remove('open');
+  $('insight-body').textContent='';
+
+  // Next btn
+  $('btn-next').classList.remove('visible');
+  $('btn-next').textContent=state.index===state.queue.length-1?'See Results ✓':'Next Question →';
+
+  // Timer
+  if(state.timedMode)startTimer(q);
+}
+
+function selectAnswer(idx){
+  if(state.answered)return;
+  state.answered=true;
+  clearTimer();
+
+  const q=state.queue[state.index];
+  const correct=idx===q.ans;
+  const opts=document.querySelectorAll('.opt');
+
+  if(correct){
+    opts[idx].classList.add('correct');
+    state.score++;
+    $('live-score').textContent=state.score;
+    triggerCorrectEffect();
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('revealed');
+    $('q-card').classList.add('shake');
+    if(!state.wrongIds.includes(q.n))state.wrongIds.push(q.n);
+  }
+
+  opts.forEach(o=>o.classList.add('disabled'));
+
+  // Insight
+  const ip=$('insight-panel');
+  $('insight-icon').textContent=correct?'✅':'💡';
+  $('insight-label').textContent=correct?'Correct!':'Explanation';
+  $('insight-label').className='insight-label '+(correct?'correct':'wrong');
+  $('insight-body').textContent=q.insight;
+  requestAnimationFrame(()=>ip.classList.add('open'));
+
+  state.sessionResults.push({q,chosen:idx,correct});
+  $('btn-next').classList.add('visible');
+}
+
+function startTimer(q){
+  clearTimer();
+  let sec=20;
+  const circ=$('timer-prog');
+  const full=94.2;
+  $('timer-val').textContent=sec;
+  circ.style.strokeDashoffset=0;
+  circ.classList.remove('urgent');
+
+  state.timer=setInterval(()=>{
+    sec--;
+    $('timer-val').textContent=sec;
+    circ.style.strokeDashoffset=full*(1-sec/20);
+    if(sec<=5)circ.classList.add('urgent');
+    if(sec<=0){
+      clearTimer();
+      // auto-mark wrong
+      if(!state.answered){
+        state.answered=true;
+        const opts=document.querySelectorAll('.opt');
+        opts[q.ans].classList.add('revealed');
+        opts.forEach(o=>o.classList.add('disabled'));
+        if(!state.wrongIds.includes(q.n))state.wrongIds.push(q.n);
+        $('insight-icon').textContent='⏰';
+        $('insight-label').textContent='Time\'s up!';
+        $('insight-label').className='insight-label wrong';
+        $('insight-body').textContent=q.insight;
+        $('insight-panel').classList.add('open');
+        state.sessionResults.push({q,chosen:-1,correct:false});
+        $('btn-next').classList.add('visible');
+        showToast("⏰ Time's up!");
+      }
+    }
+  },1000);
+}
+
+function clearTimer(){
+  clearInterval(state.timer);
+}
+
+// Confetti
+function triggerCorrectEffect(){
+  const canvas=$('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const particles=Array.from({length:30},()=>({
+    x:Math.random()*canvas.width,y:-20,
+    vx:(Math.random()-0.5)*4,vy:Math.random()*4+2,
+    color:['#fbbf24','#22c55e','#38bdf8','#c084fc','#f97316'][Math.floor(Math.random()*5)],
+    size:Math.random()*8+4,rot:Math.random()*360,vrot:(Math.random()-0.5)*10,life:1
+  }));
+  let af;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let any=false;
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.vrot;p.life-=0.015;
+      if(p.life>0&&p.y<canvas.height){
+        any=true;
+        ctx.save();ctx.globalAlpha=p.life;
+        ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+        ctx.restore();
+      }
+    });
+    if(any)af=requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  cancelAnimationFrame(af);draw();
+}
+
+// Next btn
+$('btn-next').addEventListener('click',()=>nextQuestion());
+
+function nextQuestion(){
+  if(!state.answered)return;
+  if(state.index>=state.queue.length-1){endQuiz();return;}
+  const card=$('q-card');
+  card.classList.add('leaving');
+  setTimeout(()=>{state.index++;renderQuestion();},250);
+}
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(!$('quiz').classList.contains('active'))return;
+  if(KEYS.includes(e.key)&&!state.answered){selectAnswer(parseInt(e.key)-1)}
+  if((e.key==='Enter'||e.key===' ')&&state.answered){e.preventDefault();nextQuestion()}
+  if(e.key==='Escape'){clearTimer();showScreen('home')}
+});
+
+/* ════════════════════════════════════════
+   RESULTS
+════════════════════════════════════════ */
+function endQuiz(){
+  clearTimer();
+  const total=state.queue.length;
+  const score=state.score;
+  const pct=Math.round(score/total*100);
+
+  const grade=pct>=90?{emoji:'🏆',title:'Outstanding!',sub:'You have truly mastered these topics.'}
+    :pct>=75?{emoji:'🎉',title:'Excellent Work!',sub:'Strong performance — keep it up!'}
+    :pct>=60?{emoji:'👍',title:'Good Effort!',sub:'Review the highlighted topics for improvement.'}
+    :pct>=40?{emoji:'📚',title:'Keep Studying!',sub:'Focus on the topics where you struggled.'}
+    :{emoji:'💪',title:'Don\'t Give Up!',sub:'Review the study tips and try again — you\'ve got this!'};
+
+  $('results-emoji').textContent=grade.emoji;
+  $('results-title').textContent=grade.title;
+  $('results-subtitle').textContent=grade.sub;
+  $('score-pct-display').textContent=pct+'%';
+  $('score-fraction').textContent=`${score} / ${total} correct`;
+
+  // Ring
+  const ring=$('score-ring-fill');
+  const circumference=440;
+  const color=pct>=75?'var(--correct)':pct>=50?'var(--gold)':'var(--wrong)';
+  ring.style.stroke=color;
+  ring.style.strokeDashoffset=circumference;
+  setTimeout(()=>{ring.style.strokeDashoffset=circumference*(1-pct/100);},100);
+
+  // Summary cards
+  const wrong=total-score;
+  const accuracy=pct+'%';
+  $('results-cards').innerHTML=`
+    <div class="res-card" style="--accent:${color}">
+      <div class="res-card-label">Correct</div>
+      <div class="res-card-val" style="color:${color}">${score}</div>
+      <div class="res-card-sub">out of ${total} questions</div>
+    </div>
+    <div class="res-card" style="--accent:var(--wrong)">
+      <div class="res-card-label">Incorrect</div>
+      <div class="res-card-val" style="color:var(--wrong)">${wrong}</div>
+      <div class="res-card-sub">${wrong>0?'Review these questions':' Perfect score!'}</div>
+    </div>
+    <div class="res-card" style="--accent:var(--gold)">
+      <div class="res-card-label">Accuracy</div>
+      <div class="res-card-val" style="color:var(--gold)">${accuracy}</div>
+      <div class="res-card-sub">${state.timedMode?'Timed mode':quickMode?'Quick mode':'Full mode'}</div>
+    </div>`;
+
+  // Topic bars
+  const topicStats={};
+  state.sessionResults.forEach(r=>{
+    const t=r.q.topic;
+    if(!topicStats[t])topicStats[t]={correct:0,total:0};
+    topicStats[t].total++;
+    if(r.correct)topicStats[t].correct++;
+  });
+  const barsDiv=$('topic-bars');
+  barsDiv.innerHTML='';
+  Object.entries(topicStats).forEach(([topic,s])=>{
+    const p=Math.round(s.correct/s.total*100);
+    const c=TOPIC_COLORS[topic]||'var(--gold)';
+    barsDiv.innerHTML+=`<div class="topic-bar-item">
+      <div class="tbi-top">
+        <span class="tbi-name" style="--topic-color:${c}">${topic}</span>
+        <span class="tbi-score">${s.correct}/${s.total} (${p}%)</span>
+      </div>
+      <div class="tbi-bar"><div class="tbi-fill" style="--topic-color:${c};width:0%" data-w="${p}%"></div></div>
+    </div>`;
+  });
+  setTimeout(()=>{document.querySelectorAll('.tbi-fill').forEach(f=>{f.style.width=f.dataset.w})},300);
+
+  // Insights
+  const weak=Object.entries(topicStats).filter(([,s])=>s.correct/s.total<0.6).map(([t])=>t);
+  const insDiv=$('result-insights');
+  insDiv.innerHTML='';
+  if(weak.length){
+    insDiv.innerHTML='<div class="breakdown-title">Focus Areas &amp; Tips</div>';
+    weak.forEach(t=>{
+      const data=TIPS[t];
+      insDiv.innerHTML+=`<div class="insight-row">
+        <div class="icon">${data.emoji}</div>
+        <div class="body">
+          <h4>Review: ${t}</h4>
+          <p>${data.tips[0]}</p>
+        </div>
+      </div>`;
+    });
+  }
+  if(pct>=90)triggerBigConfetti();
+
+  $('btn-wrong-only').classList.toggle('hidden',state.wrongIds.length===0);
+  showScreen('results');
+}
+
+function triggerBigConfetti(){
+  const canvas=$('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const particles=Array.from({length:120},()=>({
+    x:Math.random()*canvas.width,y:-30,
+    vx:(Math.random()-0.5)*6,vy:Math.random()*5+1,
+    color:['#fbbf24','#22c55e','#38bdf8','#c084fc','#f97316','#fff'][Math.floor(Math.random()*6)],
+    size:Math.random()*10+4,rot:Math.random()*360,vrot:(Math.random()-0.5)*12,life:1,shape:Math.random()>.5?'rect':'circle'
+  }));
+  let af;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let any=false;
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.vrot;p.life-=0.008;
+      if(p.life>0&&p.y<canvas.height+50){
+        any=true;
+        ctx.save();ctx.globalAlpha=p.life;
+        ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle=p.color;
+        if(p.shape==='circle'){ctx.beginPath();ctx.arc(0,0,p.size/2,0,Math.PI*2);ctx.fill()}
+        else ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+        ctx.restore();
+      }
+    });
+    if(any)af=requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  cancelAnimationFrame(af);draw();
+}
+
+$('btn-retry').addEventListener('click',()=>{
+  state.index=0;state.score=0;state.answered=false;state.sessionResults=[];state.wrongIds=[];
+  state.queue=shuffle(state.queue);
+  showScreen('quiz');
+  $('timer-container').classList.toggle('hidden',!state.timedMode);
+  renderQuestion();
+});
+
+$('btn-wrong-only').addEventListener('click',()=>{startQuiz(true)});
+$('btn-home-result').addEventListener('click',()=>showScreen('home'));
+</script>
+</body>
+</html>
